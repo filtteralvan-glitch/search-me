@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Search Me</title>
+  <!-- Tailwind CSS + Font Awesome + Google Fonts -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    body {
+      background: radial-gradient(circle at 10% 20%, #0a0f1e, #03060c);
+      min-height: 100vh;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #1e293b;
+      border-radius: 10px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #3b82f6;
+      border-radius: 10px;
+    }
+    /* Glass morphism */
+    .glass-card {
+      background: rgba(15, 25, 45, 0.65);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      box-shadow: 0 15px 35px -12px rgba(0,0,0,0.5);
+    }
+    .glass-card-light {
+      background: rgba(20, 30, 55, 0.7);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    /* Wave animation for page 1 */
+    .waves {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 120px;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .wave {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="rgba(59,130,246,0.2)" fill-opacity="0.5" d="M0,192L48,197.3C96,203,192,213,288,208C384,203,480,181,576,186.7C672,192,768,224,864,234.7C960,245,1056,235,1152,213.3C1248,192,1344,160,1392,144L1440,128L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>') repeat-x;
+      background-size: 1440px 100px;
+      animation: wave 15s linear infinite;
+      opacity: 0.6;
+    }
+    .wave2 {
+      bottom: 0;
+      background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="rgba(96,165,250,0.25)" fill-opacity="0.4" d="M0,256L48,245.3C96,235,192,213,288,197.3C384,181,480,171,576,176C672,181,768,203,864,208C960,213,1056,203,1152,186.7C1248,171,1344,149,1392,138.7L1440,128L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>') repeat-x;
+      background-size: 1440px 120px;
+      animation: wave 20s linear infinite reverse;
+      opacity: 0.4;
+    }
+    @keyframes wave {
+      0% { background-position-x: 0; }
+      100% { background-position-x: 1440px; }
+    }
+    /* loading spinner */
+    .loader {
+      width: 48px;
+      height: 48px;
+      border: 4px solid rgba(59,130,246,0.3);
+      border-top: 4px solid #3b82f6;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .card-hover {
+      transition: all 0.25s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+    }
+    .card-hover:hover {
+      transform: translateY(-5px);
+      border-color: #3b82f6;
+      box-shadow: 0 20px 25px -12px rgba(59,130,246,0.3);
+    }
+    .fade-in {
+      animation: fadeIn 0.4s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .active-tab {
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      box-shadow: 0 8px 20px -8px #2563eb;
+      color: white;
+    }
+    /* styling tabel */
+    .student-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .student-table th, .student-table td {
+      padding: 12px 16px;
+      text-align: left;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .student-table th {
+      background: rgba(0,0,0,0.4);
+      font-weight: 600;
+      color: #93c5fd;
+    }
+    .student-table tr:hover td {
+      background: rgba(59,130,246,0.1);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Loading Overlay Scene -->
+  <div id="loadingOverlay" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center transition-all duration-500" style="display: flex;">
+    <div class="text-center">
+      <div class="loader mx-auto mb-4"></div>
+      <p class="text-blue-300 font-medium">Memuat data...</p>
+    </div>
+  </div>
+
+  <div class="relative min-h-screen">
+    <!-- Navbar -->
+    <nav class="glass-card sticky top-0 z-20 mx-4 mt-4 rounded-2xl px-6 py-3 flex flex-wrap justify-between items-center gap-3">
+      <div class="flex items-center gap-2">
+        <i class="fas fa-graduation-cap text-blue-400 text-2xl"></i>
+        <span class="font-bold text-white text-xl">Search</Search><span class="text-blue-400">Me</span></span>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button id="navPage1" class="px-5 py-2 rounded-full font-semibold text-sm transition-all bg-blue-700 text-white shadow-md"><i class="fas fa-search mr-1"></i> Search</button>
+        <button id="navPage2" class="px-5 py-2 rounded-full font-semibold text-sm transition-all bg-white/10 text-gray-200 hover:bg-white/20"><i class="fas fa-users mr-1"></i> Per Kelas</button>
+        <button id="navPage3" class="px-5 py-2 rounded-full font-semibold text-sm transition-all bg-white/10 text-gray-200 hover:bg-white/20"><i class="fas fa-university mr-1"></i> Lulus PTN</button>
+      </div>
+    </nav>
+
+    <!-- Container Halaman -->
+    <div class="container mx-auto px-4 py-8 relative z-10">
+      <!-- PAGE 1: SEARCH -->
+      <div id="page1" class="page-content fade-in">
+        <div class="relative overflow-hidden rounded-3xl glass-card p-8 mb-8">
+          <!-- animasi gelombang di page 1 -->
+          <div class="waves">
+            <div class="wave"></div>
+            <div class="wave wave2"></div>
+          </div>
+          <div class="relative z-10 text-center">
+            <h1 class="text-5xl md:text-6xl font-black bg-gradient-to-r from-blue-400 via-indigo-400 to-purple-400 bg-clip-text text-transparent">Search Me</h1>
+            <p class="text-gray-300 mt-3">Temukan berdasarkan nama atau NIS</p>
+          </div>
+          <div class="relative z-10 max-w-2xl mx-auto mt-8">
+            <div class="relative">
+              <i class="fas fa-search absolute left-5 top-1/2 -translate-y-1/2 text-blue-400 text-xl"></i>
+              <input type="text" id="globalSearchInput" placeholder="Ketik nama atau nomor induk..." class="w-full pl-14 pr-6 py-4 bg-slate-900/70 backdrop-blur rounded-2xl border border-blue-500/30 focus:border-blue-500 focus:outline-none text-white placeholder:text-gray-400 text-lg">
+            </div>
+          </div>
+        </div>
+        <!-- Hasil pencarian page 1 -->
+        <div id="searchResults" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <!-- cards will appear here -->
+        </div>
+        <div id="searchLoading" class="hidden flex justify-center py-12">
+          <div class="loader"></div>
+        </div>
+      </div>
+
+      <!-- PAGE 2: PER KELAS -->
+      <div id="page2" class="page-content fade-in hidden">
+        <div class="glass-card rounded-3xl p-6">
+          <h2 class="text-2xl font-bold text-white mb-4"><i class="fas fa-layer-group text-blue-400 mr-2"></i> Data Siswa Per Kelas</h2>
+          <div class="flex flex-wrap gap-2 mb-6" id="kelasTabs"></div>
+          <div id="kelasInfo" class="mb-4 text-gray-300 text-sm"></div>
+          <div class="overflow-x-auto">
+            <table class="student-table w-full" id="kelasTable">
+              <thead>
+                <tr><th>No</th><th>NIS</th><th>Nama</th><th>L/P</th><th>Orang Tua</th><th>Universitas</th></tr>
+              </thead>
+              <tbody id="kelasTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE 3: LULUS PTN -->
+      <div id="page3" class="page-content fade-in hidden">
+        <div class="glass-card rounded-3xl p-6">
+          <h2 class="text-2xl font-bold text-white mb-2"><i class="fas fa-trophy text-yellow-400 mr-2"></i> Wisudawan yang Melanjutkan ke PTN</h2>
+          <p class="text-gray-400 mb-6">siswa yang sudah terdaftar di Perguruan Tinggi</p>
+          <div id="ptnCount" class="text-blue-300 mb-4"></div>
+          <div id="ptnList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script>
+    // Simulasi loading awal
+    setTimeout(() => {
+      document.getElementById('loadingOverlay').style.display = 'none';
+    }, 800);
+
+    // Global data
+    let allStudents = [];
+    // Map fase ke data
+    for (const [fase, kelas] of Object.entries(wisudaData)) {
+      const studentsWithMeta = kelas.students.map(s => ({
+        ...s,
+        fase: fase,
+        waliKelas: kelas.wali,
+        totalKelas: kelas.total
+      }));
+      allStudents.push(...studentsWithMeta);
+    }
+
+    // Helper untuk inisial
+    function getInitials(name) {
+      return name.split(" ").map(n => n[0]).join("").slice(0, 2).toUpperCase();
+    }
+
+    // Render card untuk search (page1)
+    function renderSearchCards(searchTerm) {
+      const container = document.getElementById('searchResults');
+      const loading = document.getElementById('searchLoading');
+      loading.classList.remove('hidden');
+      setTimeout(() => {
+        let filtered = allStudents;
+        if (searchTerm.trim() !== "") {
+          const term = searchTerm.toLowerCase();
+          filtered = allStudents.filter(s => s.nama.toLowerCase().includes(term) || s.induk.includes(term));
+        }
+        loading.classList.add('hidden');
+        if (filtered.length === 0) {
+          container.innerHTML = `<div class="col-span-full text-center py-12 glass-card-light rounded-2xl"><i class="fas fa-user-slash text-5xl text-gray-500 mb-3"></i><p class="text-gray-400">Tidak ditemukan</p></div>`;
+          return;
+        }
+        container.innerHTML = filtered.map((s, idx) => `
+          <div class="glass-card-light rounded-2xl p-5 card-hover transition-all" style="animation: fadeIn 0.3s ease ${idx * 0.02}s both;">
+            <div class="flex items-start gap-4">
+              <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center text-white font-bold shadow-lg">${getInitials(s.nama)}</div>
+              <div class="flex-1">
+                <h3 class="font-bold text-white text-lg">${s.nama}</h3>
+                <div class="flex flex-wrap gap-2 mt-1 text-xs">
+                  <span class="bg-slate-800 px-2 py-0.5 rounded-full text-gray-300">NIS ${s.induk}</span>
+                  <span class="bg-slate-800 px-2 py-0.5 rounded-full ${s.gender === 'L' ? 'text-blue-300' : 'text-pink-300'}">${s.gender === 'L' ? 'Laki-laki' : 'Perempuan'}</span>
+                  <span class="bg-blue-900/50 px-2 py-0.5 rounded-full text-blue-300">${s.fase}</span>
+                </div>
+                <div class="mt-3 text-sm text-gray-300"><i class="fas fa-user-friends w-4"></i> ${s.ortu || '-'}</div>
+                ${s.univ ? `<div class="mt-2 text-blue-300 text-sm"><i class="fas fa-university"></i> ${s.univ}</div>` : ''}
+                ${s.jurusan ? `<div class="text-indigo-300 text-xs">${s.jurusan}</div>` : ''}
+              </div>
+            </div>
+          </div>
+        `).join('');
+      }, 200);
+    }
+
+    // Page 2: Generate tabs kelas & tampilkan tabel
+    let currentKelas = "F-1";
+    function renderKelasTabs() {
+      const container = document.getElementById('kelasTabs');
+      container.innerHTML = '';
+      Object.keys(wisudaData).forEach(fase => {
+        const btn = document.createElement('button');
+        btn.className = `px-4 py-2 rounded-full text-sm font-medium transition-all ${currentKelas === fase ? 'active-tab' : 'bg-white/10 text-gray-300 hover:bg-white/20'}`;
+        btn.innerText = fase;
+        btn.onclick = () => {
+          currentKelas = fase;
+          renderKelasTabs();
+          renderKelasTable();
+        };
+        container.appendChild(btn);
+      });
+    }
+    function renderKelasTable() {
+      const kelas = wisudaData[currentKelas];
+      if (!kelas) return;
+      document.getElementById('kelasInfo').innerHTML = `<i class="fas fa-chalkboard-user"></i> Wali Kelas: ${kelas.wali} | Total: ${kelas.students.length} siswa (${kelas.putra} putra, ${kelas.putri} putri)`;
+      const tbody = document.getElementById('kelasTableBody');
+      tbody.innerHTML = kelas.students.map(s => `
+        <tr class="hover:bg-white/5 transition">
+          <td class="text-gray-300">${s.no}</td>
+          <td class="text-gray-300">${s.induk}</td>
+          <td class="font-medium text-white">${s.nama}</td>
+          <td>${s.gender === 'L' ? '<span class="text-blue-400"><i class="fas fa-mars"></i> L</span>' : '<span class="text-pink-400"><i class="fas fa-venus"></i> P</span>'}</td>
+          <td class="text-gray-300">${s.ortu || '-'}</td>
+          <td class="text-blue-300">${s.univ || '-'}</td>
+        </tr>
+      `).join('');
+    }
+
+    // Page 3: Lulus PTN (univ tidak kosong)
+    function renderPTN() {
+      const ptnStudents = allStudents.filter(s => s.univ && s.univ.trim() !== "");
+      document.getElementById('ptnCount').innerHTML = `<i class="fas fa-graduation-cap"></i> Total ${ptnStudents.length} wisudawan melanjutkan ke Perguruan Tinggi`;
+      const container = document.getElementById('ptnList');
+      if (ptnStudents.length === 0) {
+        container.innerHTML = `<div class="col-span-full text-center py-12 glass-card-light rounded-2xl"><i class="fas fa-school text-4xl text-gray-500"></i><p class="mt-2">Belum ada data PTN</p></div>`;
+        return;
+      }
+      container.innerHTML = ptnStudents.map((s, idx) => `
+        <div class="glass-card-light rounded-2xl p-5 card-hover">
+          <div class="flex items-start gap-4">
+            <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 flex items-center justify-center text-white font-bold">${getInitials(s.nama)}</div>
+            <div class="flex-1">
+              <h3 class="font-bold text-white">${s.nama}</h3>
+              <div class="text-xs text-gray-400 mt-1">${s.fase} · NIS ${s.induk}</div>
+              <div class="mt-2"><span class="bg-blue-900/50 text-blue-300 text-xs px-2 py-1 rounded-full">${s.univ}</span></div>
+              ${s.jurusan ? `<p class="text-indigo-300 text-sm mt-1"><i class="fas fa-book-open"></i> ${s.jurusan}</p>` : ''}
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Navigasi antar halaman
+    function showPage(pageId) {
+      document.querySelectorAll('.page-content').forEach(p => p.classList.add('hidden'));
+      document.getElementById(pageId).classList.remove('hidden');
+      // update button style
+      const btns = {
+        page1: document.getElementById('navPage1'),
+        page2: document.getElementById('navPage2'),
+        page3: document.getElementById('navPage3')
+      };
+      for (let [key, btn] of Object.entries(btns)) {
+        if (key === pageId) {
+          btn.classList.remove('bg-white/10', 'text-gray-200');
+          btn.classList.add('bg-blue-700', 'text-white', 'shadow-md');
+        } else {
+          btn.classList.remove('bg-blue-700', 'text-white', 'shadow-md');
+          btn.classList.add('bg-white/10', 'text-gray-200');
+        }
+      }
+      // load konten sesuai halaman
+      if (pageId === 'page1') {
+        const searchVal = document.getElementById('globalSearchInput').value;
+        renderSearchCards(searchVal);
+      } else if (pageId === 'page2') {
+        renderKelasTable();
+      } else if (pageId === 'page3') {
+        renderPTN();
+      }
+    }
+
+    // Event listeners
+    document.getElementById('navPage1').addEventListener('click', () => showPage('page1'));
+    document.getElementById('navPage2').addEventListener('click', () => { renderKelasTabs(); renderKelasTable(); showPage('page2'); });
+    document.getElementById('navPage3').addEventListener('click', () => { renderPTN(); showPage('page3'); });
+
+    // Search input page 1
+    const globalSearch = document.getElementById('globalSearchInput');
+    globalSearch.addEventListener('input', (e) => {
+      renderSearchCards(e.target.value);
+    });
+
+    // Inisialisasi awal: tampilkan page1
+    renderKelasTabs();
+    renderKelasTable();
+    renderPTN();
+    renderSearchCards("");
+    showPage('page1');
+  </script>
+</body>
+</html>

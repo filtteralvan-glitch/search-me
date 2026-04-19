@@ -1,0 +1,200 @@
+/* style.css */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: linear-gradient(135deg, #f0f9ff 0%, #e6f0fa 100%);
+  min-height: 100vh;
+  padding: 1.5rem;
+}
+
+@media (min-width: 768px) {
+  body {
+    padding: 2rem;
+  }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #e2e8f0;
+  border-radius: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: #2c3e66;
+  border-radius: 10px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #1e2a4a;
+}
+
+/* Card utama */
+.card-glass {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(2px);
+  border-radius: 2rem;
+  box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(255,255,255,0.5);
+  padding: 1.5rem;
+}
+
+@media (min-width: 768px) {
+  .card-glass {
+    padding: 1.75rem;
+  }
+}
+
+/* Tombol tab */
+.tab-btn {
+  padding: 0.6rem 1.25rem;
+  font-weight: 600;
+  font-size: 0.85rem;
+  border-radius: 2rem;
+  transition: all 0.2s ease;
+  cursor: pointer;
+  border: none;
+  background: #f1f5f9;
+  color: #1e293b;
+}
+.tab-btn i {
+  margin-right: 0.5rem;
+}
+.tab-active {
+  background: #1e3a8a;
+  color: white;
+  box-shadow: 0 8px 20px -6px #1e3a8a60;
+}
+.tab-inactive:hover {
+  background: #e2e8f0;
+  transform: translateY(-2px);
+}
+
+/* Info kelas */
+.info-card {
+  background: linear-gradient(115deg, #eff6ff 0%, #f0f9ff 100%);
+  border-radius: 1.5rem;
+  padding: 1rem 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  border: 1px solid #bfdbfe;
+}
+.stat-box {
+  background: white;
+  padding: 0.5rem 1rem;
+  border-radius: 1rem;
+  text-align: center;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+}
+.stat-number {
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+/* Search input */
+.search-wrapper {
+  position: relative;
+  width: 100%;
+  max-width: 24rem;
+}
+.search-input {
+  width: 100%;
+  padding: 0.65rem 1rem 0.65rem 2.5rem;
+  border-radius: 1rem;
+  border: 1px solid #cbd5e1;
+  background: white;
+  transition: all 0.2s;
+  font-size: 0.9rem;
+}
+.search-input:focus {
+  outline: none;
+  border-color: #1e3a8a;
+  box-shadow: 0 0 0 3px rgba(30,58,138,0.2);
+}
+.search-icon {
+  position: absolute;
+  left: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #94a3b8;
+}
+
+/* Table styling */
+.table-wrapper {
+  overflow-x: auto;
+  border-radius: 1.25rem;
+  border: 1px solid #e2e8f0;
+  background: white;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+}
+.student-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  min-width: 900px;
+}
+.student-table th {
+  background: #0f2b4d;
+  color: white;
+  font-weight: 600;
+  padding: 1rem;
+  font-size: 0.85rem;
+  text-align: left;
+}
+.student-table th:first-child { border-top-left-radius: 1rem; }
+.student-table th:last-child { border-top-right-radius: 1rem; }
+.student-table td {
+  background: white;
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid #eef2ff;
+  font-size: 0.85rem;
+  transition: background 0.2s;
+}
+.student-table tr:hover td {
+  background: #f8fafc;
+}
+/* Animasi baris baru */
+.fade-row {
+  animation: fadeSlideUp 0.25s ease-out forwards;
+}
+@keyframes fadeSlideUp {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.badge-gender {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: #eef2ff;
+  border-radius: 40px;
+  padding: 0.25rem 0.75rem;
+  font-weight: 500;
+  font-size: 0.7rem;
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+  .tab-btn {
+    padding: 0.4rem 1rem;
+    font-size: 0.75rem;
+  }
+  .stat-number {
+    font-size: 1.2rem;
+  }
+}
